@@ -45,8 +45,8 @@
 using namespace animations;
 
 AnimationManager::AnimationManager(rgb_matrix::RGBMatrix *matrix)
-    : matrix(matrix), current_animation_index(-1), target_brightness(100),
-      current_brightness(100.0f), target_state(true) {
+    : matrix(matrix), current_animation_index(1), target_brightness(100),
+      current_brightness(0.0f), target_state(true) {
   initAnimations();
 }
 
@@ -174,7 +174,7 @@ void AnimationManager::run(std::atomic<int> *interrupt_received) {
     return;
   }
 
-  setCurrentAnimation(animations.size() - 1); // Start with last animation
+  // setCurrentAnimation(animations.size() - 1); // Start with last animation
 
   /////
   int anim_index = getCurrentAnimation();

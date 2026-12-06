@@ -3,6 +3,7 @@
 
 #include <cmath>
 #include <cstdint>
+#include <random>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -46,14 +47,23 @@ public:
 
 private:
   void parseRules(const std::string &rules);
+  void initGrids();
 
   // Add private members for the Game of Life grid state
   std::vector<std::vector<bool>> grid;
   std::vector<std::vector<bool>> nextGrid;
+  std::vector<std::vector<uint64_t>> zobrist;
+  std::vector<std::vector<double>> updates;
+  std::vector<uint64_t> hashs;
   uint16_t birthRulesBits = 0;
   uint16_t survivalRulesBits = 0;
   double lastTime = 0;
-  int fps = 24;
+  int fps = 21;
+
+  // std::mt19937_64 rng(0x9E3779B97F4A7C15ULL); // fixed seed = reproducible
+  std::mt19937_64 rng; // fixed seed = reproducible
+  int width = 0;
+  int height = 0;
 };
 
 } // namespace animations

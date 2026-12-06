@@ -15,14 +15,27 @@ GameOfLife::GameOfLife(rgb_matrix::RGBMatrix *matrix, const std::string &rules)
   // Parse rules string (e.g., "B3/S23")
   parseRules(rules);
 
-  // Initialize the Game of Life grid
-  grid.resize(matrix->height(), std::vector<bool>(matrix->width(), false));
-  nextGrid.resize(matrix->height(), std::vector<bool>(matrix->width(), false));
+  width = matrix->width();
+  height = matrix->height();
 
-  // Example: Randomly initialize the grid
-  for (int y = 0; y < matrix->height(); ++y) {
-    for (int x = 0; x < matrix->width(); ++x) {
-      grid[y][x] = (rand() % 2) == 0; // Randomly alive or dead
+  // Initialize the Game of Life grid
+  grid.resize(height, std::vector<bool>(width, false));
+  nextGrid.resize(height, std::vector<bool>(width, false));
+  zobrist.resize(height, std::vector<uint64_t>(width));
+  updates.resize(height, std::vector<double>(width));
+
+  initGrids();
+
+  // Set hashs
+  hashs.resize(3, 0);
+}
+
+void GameOfLife::initGrids() {
+  // Randomly initialize the grid
+  for (int y = 0; y < height; ++y) {
+    for (int x = 0; x < width; ++x) {
+      grid[y][x] = (rand() % 6) == 0; // Randomly alive or dead
+      zobrist[y][x] = rng(); // Initialize Zobrist hash values for each cell
     }
   }
 }
@@ -54,6 +67,11 @@ void GameOfLife::parseRules(const std::string &rules) {
 void GameOfLife::animate(double time) {
   if (lastTime == 0) {
     lastTime = time;
+    for (int y = 0; y < height; ++y) {
+      for (int x = 0; x < width; ++x) {
+        updates[y][x] = time;
+      }
+    }
     return;
   }
 
@@ -62,8 +80,11 @@ void GameOfLife::animate(double time) {
   }
   lastTime = time;
 
-  const int width = matrix->width();
-  const int height = matrix->height();
+  // Move hashs
+  for (size_t i = hashs.size() - 1; i > 0; --i) {
+    hashs[i] = hashs[i - 1];
+  }
+  hashs[0] = 0;
 
   for (int y = 0; y < height; ++y) {
     for (int x = 0; x < width; ++x) {
@@ -83,18 +104,32 @@ void GameOfLife::animate(double time) {
       // Use bitwise operations for rule checking
       nextGrid[y][x] = grid[y][x] ? ((survivalRulesBits >> aliveNeighbors) & 1)
                                   : ((birthRulesBits >> aliveNeighbors) & 1);
+      hashs[0] ^= zobrist[y][x] * (nextGrid[y][x] ? 1 : 0);
+      if (nextGrid[y][x] != grid[y][x])
+        updates[y][x] = time;
+    }
+  }
+
+  // If hash same as before, reset
+  for (size_t i = 1; i < hashs.size(); ++i) {
+    if (hashs[0] == hashs[i]) {
+      std::cout << "LOOP" << std::endl;
+      initGrids();
+      for (size_t i = 0; i < hashs.size(); ++i) {
+        hashs[i] = i;
+      }
+      return;
     }
   }
 
   std::swap(grid, nextGrid);
 
-  // auto canvas = matrix->CreateFrameCanvas();
-  Color color = params_.color.value;
-
   for (int y = 0; y < height; ++y) {
     for (int x = 0; x < width; ++x) {
-      matrix->SetPixel(x, y, grid[y][x] ? color.r : 0, grid[y][x] ? color.g : 0,
-                       grid[y][x] ? color.b : 0);
+      double fact = std::max(5.0, (10 - (time - updates[y][x]))) / 10;
+      matrix->SetPixel(x, y, grid[y][x] ? params_.color.value.r * fact : 0,
+                       grid[y][x] ? params_.color.value.g * fact : 0,
+                       grid[y][x] ? params_.color.value.b * fact : 0);
     }
   }
 
