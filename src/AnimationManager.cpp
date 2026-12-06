@@ -358,7 +358,10 @@ bool AnimationManager::setAnimationParameters(
   // Set each parameter
   for (auto &[key, value] : parameters.items()) {
     bool success = false;
-    if (value.is_number()) {
+    if (value.is_boolean()) {
+      success =
+          animations[animationId]->setParameter(key, value.get<bool>() ? 1 : 0);
+    } else if (value.is_number()) {
       // Handle numeric parameters (int, float)
       success = animations[animationId]->setParameter(key, value.get<double>());
     } else if (value.is_string()) {

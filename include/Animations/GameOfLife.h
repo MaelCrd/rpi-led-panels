@@ -17,11 +17,12 @@ namespace animations {
 
 struct GameOfLifeParams : ParameterSet<GameOfLifeParams> {
   // Provide tuple of references for iteration
-  auto tuple() { return std::tie(color, speed); }
-  auto tuple() const { return std::tie(color, speed); }
+  auto tuple() { return std::tie(color, colorInactive, speed); }
+  auto tuple() const { return std::tie(color, colorInactive, speed); }
 
   // Add color parameter
   PARAM_COLOR(color, Color(255, 255, 255), "Color")
+  PARAM_COLOR(colorInactive, Color(255, 255, 255), "Inactive color")
   PARAM_FLOAT(speed, 1.0, 0.05, 2.0, "Speed")
 };
 
@@ -37,11 +38,13 @@ public:
   // Override mode parameter methods
   void applyDefaultParameters() override {
     params_.color.value = Color(255, 255, 255);
+    params_.colorInactive.value = Color(255, 255, 255);
     params_.speed.value = 1.0;
   }
 
   void applyPresetParameters() override {
     params_.color.value = Color(255, 0, 0);
+    params_.colorInactive.value = Color(0, 0, 0);
     params_.speed.value = 1.0;
   }
 

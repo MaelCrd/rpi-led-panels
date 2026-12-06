@@ -126,10 +126,20 @@ void GameOfLife::animate(double time) {
 
   for (int y = 0; y < height; ++y) {
     for (int x = 0; x < width; ++x) {
-      double fact = std::max(5.0, (10 - (time - updates[y][x]))) / 10;
-      matrix->SetPixel(x, y, grid[y][x] ? params_.color.value.r * fact : 0,
-                       grid[y][x] ? params_.color.value.g * fact : 0,
-                       grid[y][x] ? params_.color.value.b * fact : 0);
+      double fact = std::max(0.0, (10.0 - (time - updates[y][x]))) / 10.0;
+      matrix->SetPixel(x, y,
+                       grid[y][x] ? params_.colorInactive.value.r +
+                                        fact * (params_.color.value.r -
+                                                params_.colorInactive.value.r)
+                                  : 0,
+                       grid[y][x] ? params_.colorInactive.value.g +
+                                        fact * (params_.color.value.g -
+                                                params_.colorInactive.value.g)
+                                  : 0,
+                       grid[y][x] ? params_.colorInactive.value.b +
+                                        fact * (params_.color.value.b -
+                                                params_.colorInactive.value.b)
+                                  : 0);
     }
   }
 

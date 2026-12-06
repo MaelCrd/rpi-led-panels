@@ -5,6 +5,7 @@
 #include <atomic>
 #include <cmath>
 #include <cstdint>
+#include <cstdlib>
 #include <memory>
 #include <mutex>
 #include <string>
@@ -53,6 +54,25 @@ public:
   bool getState() {
     std::lock_guard<std::mutex> lock(mtx_state);
     return target_state;
+  }
+
+  void controlAction(int action) {
+    std::string command = "";
+    switch (action) {
+    case 0:
+      command = "shutdown now";
+      break;
+    case 1:
+      command = "reboot now";
+      break;
+    case 2:
+      command = "systemctl stop rpi-led-panels.service";
+      break;
+    }
+    std::cout << "Running action '" << command << "'" << std::endl;
+    int ret = std::system(command.c_str()); // runs through the shell
+    if (ret != 0) {                         /* command failed */
+    }
   }
 
   nlohmann::json getAllAnimations();

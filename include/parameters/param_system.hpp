@@ -18,7 +18,7 @@ namespace animations {
 // Forward declaration for Color struct
 struct Color;
 
-enum class ParamKind { Int, Float, Color, String, Unknown };
+enum class ParamKind { Int, Float, Bool, Color, String, Unknown };
 
 // Color structure to represent RGB values
 struct Color {
@@ -85,8 +85,10 @@ struct Color {
 };
 
 template <typename T> constexpr ParamKind kindOf() {
-  if constexpr (std::is_same_v<T, int> || std::is_same_v<T, long> ||
-                std::is_same_v<T, short>) {
+  if constexpr (std::is_same_v<T, bool>) {
+    return ParamKind::Bool;
+  } else if constexpr (std::is_same_v<T, int> || std::is_same_v<T, long> ||
+                       std::is_same_v<T, short>) {
     return ParamKind::Int;
   } else if constexpr (std::is_floating_point_v<T>) {
     return ParamKind::Float;
@@ -181,6 +183,8 @@ inline std::string kindToString(ParamKind k) {
     return "int";
   case ParamKind::Float:
     return "float";
+  case ParamKind::Bool:
+    return "boolean";
   case ParamKind::Color:
     return "color";
   case ParamKind::String:
@@ -322,7 +326,8 @@ template <typename Derived> struct ParameterSet {
           {"internalName", pd.internalName}, // for programmatic updates
           {"min", pd.min},
           {"max", pd.max},
-          {"value", pd.value}};
+          {"value", pd.kind == ParamKind::Bool ? nlohmann::json(pd.value != 0)
+                                               : nlohmann::json(pd.value)}};
 
       // Add color-specific field for color parameters
       if (pd.kind == ParamKind::Color) {
@@ -340,6 +345,9 @@ template <typename Derived> struct ParameterSet {
 
 #define PARAM_FLOAT(field, defaultVal, minVal, maxVal, display)                \
   animations::Param<float> field{defaultVal, minVal, maxVal, display, #field};
+
+#define PARAM_BOOL(field, defaultVal, display)                                 \
+  animations::Param<bool> field{defaultVal, false, true, display, #field};
 
 #define PARAM_COLOR(field, defaultVal, display)                                \
   animations::Param<animations::Color> field{defaultVal, display, #field};

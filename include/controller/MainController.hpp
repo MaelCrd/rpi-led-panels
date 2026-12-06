@@ -53,6 +53,7 @@ public:
   ADD_CORS(setAnimationParameters)
   ADD_CORS(getState)
   ADD_CORS(setState)
+  ADD_CORS(controlAction)
 
   ENDPOINT("GET", "/animation", getCurrentAnimation) {
     int val = worker->getCurrentAnimation();
@@ -136,6 +137,11 @@ public:
       return createResponse(Status::CODE_400,
                             "Invalid state value. Use '1'/'0'");
     }
+  }
+
+  ENDPOINT("POST", "/control/{action}", controlAction, PATH(Int32, action)) {
+    worker->controlAction(action);
+    return createResponse(Status::CODE_200, "Action done");
   }
 
   ADD_CORS(sseHeartbeat)
