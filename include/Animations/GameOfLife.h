@@ -53,10 +53,10 @@ private:
   void initGrids();
 
   // Add private members for the Game of Life grid state
-  std::vector<std::vector<bool>> grid;
-  std::vector<std::vector<bool>> nextGrid;
-  std::vector<std::vector<uint64_t>> zobrist;
-  std::vector<std::vector<double>> updates;
+  std::vector<uint8_t> grid;
+  std::vector<uint8_t> nextGrid;
+  std::vector<uint64_t> zobrist;
+  std::vector<double> updates;
   std::vector<uint64_t> hashs;
   uint16_t birthRulesBits = 0;
   uint16_t survivalRulesBits = 0;
