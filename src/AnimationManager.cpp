@@ -67,7 +67,6 @@ void AnimationManager::initAnimations() {
   animations.push_back(std::make_unique<Test1>(matrix));
   animations.push_back(std::make_unique<Stars>(matrix));
   animations.push_back(std::make_unique<DropletCircles>(matrix));
-  animations.push_back(std::make_unique<Matrix>(matrix));
   animations.push_back(std::make_unique<Maze>(matrix));
   animations.push_back(std::make_unique<Atom>(matrix));
   animations.push_back(std::make_unique<BirdFlock>(matrix));
@@ -82,6 +81,7 @@ void AnimationManager::initAnimations() {
   animations.push_back(std::make_unique<Glyphs>(matrix));
   animations.push_back(std::make_unique<Particles>(matrix));
   animations.push_back(std::make_unique<Splash>(matrix));
+  animations.push_back(std::make_unique<Matrix>(matrix));
 
   // Animation names corresponding to the order above
   animationNames = {};
