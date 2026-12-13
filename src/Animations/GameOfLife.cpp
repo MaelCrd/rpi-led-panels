@@ -139,8 +139,9 @@ void GameOfLife::animate(double time) {
         continue;
       }
 
-      const double fact =
-          std::max(0.0, (10.0 - (time - updates[index]))) / 10.0;
+      const double fact = std::max(0.0, (10.0 * params_.fadeDuration.value -
+                                         (time - updates[index]))) /
+                          (10.0 * params_.fadeDuration.value);
       matrix->SetPixel(
           x, y,
           params_.colorInactive.value.r +

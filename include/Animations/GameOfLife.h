@@ -17,13 +17,16 @@ namespace animations {
 
 struct GameOfLifeParams : ParameterSet<GameOfLifeParams> {
   // Provide tuple of references for iteration
-  auto tuple() { return std::tie(color, colorInactive, speed); }
-  auto tuple() const { return std::tie(color, colorInactive, speed); }
+  auto tuple() { return std::tie(color, colorInactive, speed, fadeDuration); }
+  auto tuple() const {
+    return std::tie(color, colorInactive, speed, fadeDuration);
+  }
 
   // Add color parameter
   PARAM_COLOR(color, Color(255, 255, 255), "Color")
   PARAM_COLOR(colorInactive, Color(255, 255, 255), "Inactive color")
   PARAM_FLOAT(speed, 1.0, 0.05, 2.0, "Speed")
+  PARAM_FLOAT(fadeDuration, 1.0, 0.05, 5.0, "Fade duration")
 };
 
 class GameOfLife : public Animation<GameOfLife, struct GameOfLifeParams> {
@@ -40,12 +43,14 @@ public:
     params_.color.value = Color(255, 255, 255);
     params_.colorInactive.value = Color(255, 255, 255);
     params_.speed.value = 1.0;
+    params_.fadeDuration.value = 1.0;
   }
 
   void applyPresetParameters() override {
     params_.color.value = Color(255, 0, 0);
     params_.colorInactive.value = Color(0, 0, 0);
     params_.speed.value = 1.0;
+    params_.fadeDuration.value = 1.0;
   }
 
 private:

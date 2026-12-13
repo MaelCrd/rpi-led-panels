@@ -27,6 +27,7 @@ struct Drop {
   float x;
   float y;
   float radius;
+  float timeOffset;
   uint8_t color[3];
 };
 
@@ -35,6 +36,11 @@ public:
   Splash(rgb_matrix::RGBMatrix *matrix) : Animation(matrix) {
     srand(time(0));
     offscreen_canvas = matrix->CreateFrameCanvas();
+    width = matrix->width();
+    height = matrix->height();
+
+    const size_t cellCount = static_cast<size_t>(width + 4) * height;
+    grid.resize(cellCount * 3, 0);
   }
 
   void animate(double time) override;
@@ -56,7 +62,13 @@ protected:
   rgb_matrix::FrameCanvas *offscreen_canvas;
 
 private:
+  std::vector<uint8_t> grid;
   std::vector<Drop> droplets;
+
+  double last_time;
+
+  int width = 0;
+  int height = 0;
 };
 } // namespace animations
 

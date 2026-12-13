@@ -77,11 +77,11 @@ void AnimationManager::initAnimations() {
   animations.push_back(std::make_unique<Lightning>(matrix));
   animations.push_back(std::make_unique<ChristmasTree>(matrix));
   animations.push_back(std::make_unique<SpotifyCurrent>(matrix));
-  animations.push_back(std::make_unique<Splash>(matrix));
   animations.push_back(std::make_unique<MagneticField>(matrix));
   animations.push_back(std::make_unique<FlowTubes>(matrix));
   animations.push_back(std::make_unique<Glyphs>(matrix));
   animations.push_back(std::make_unique<Particles>(matrix));
+  animations.push_back(std::make_unique<Splash>(matrix));
 
   // Animation names corresponding to the order above
   animationNames = {};
@@ -90,6 +90,8 @@ void AnimationManager::initAnimations() {
   }
 
   animations_initialized = true;
+
+  current_animation_index = animations.size() - 1;
 }
 
 nlohmann::json AnimationManager::getAllAnimations() {
